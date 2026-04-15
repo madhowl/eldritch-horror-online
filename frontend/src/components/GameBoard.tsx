@@ -6,15 +6,14 @@ import type { ActiveInvestigator, Card } from 'shared/types';
 function GameBoard() {
   const canvasRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
-  const { gameState, drawEncounter, nextPhase, rollDice, moveInvestigator } = useGameStore();
+  const { gameState, drawEncounter, nextPhase, rollDice, moveInvestigator, playerId } = useGameStore();
   const [showDice, setShowDice] = useState(false);
   const [diceResults, setDiceResults] = useState<{ dice: number[]; total: number; passed: boolean } | null>(null);
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
   const [showMythosCard, setShowMythosCard] = useState(false);
 
-  const currentPlayer = gameState?.players[0];
   const currentInvestigator = gameState?.investigators.find(
-    (inv: ActiveInvestigator) => inv.playerId === currentPlayer?.id
+    (inv: ActiveInvestigator) => inv.playerId === playerId
   );
   const currentPhase = gameState?.currentPhase || 'mythos';
   const round = gameState?.round || 1;
