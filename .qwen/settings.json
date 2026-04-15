@@ -5,5 +5,11 @@
   "stylePreferences": {
     "responseStyle": "concise",
     "minimizeOutput": true
+  },
+  "$version": 3,
+  "permissions": {
+    "allow": [
+      "Bash(npm *)"
+    ]
   }
 }

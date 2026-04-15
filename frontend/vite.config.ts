@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: {
+      'shared': new URL('../shared', import.meta.url).pathname,
+    },
+  },
   server: {
     port: 5173,
     host: '0.0.0.0',

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGameStore } from '../hooks/useGameStore';
-import type { Player, Investigator } from '../../shared/types';
+import type { Player, Investigator } from 'shared/types';
 
 function GameLobby() {
   const {
