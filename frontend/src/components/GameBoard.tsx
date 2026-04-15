@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import { useGameStore } from '../hooks/useGameStore';
-import type { ActiveInvestigator } from 'shared/types';
+import type { ActiveInvestigator } from '../../shared/types';
 
 function GameBoard() {
   const canvasRef = useRef<HTMLDivElement>(null);

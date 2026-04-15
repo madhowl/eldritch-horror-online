@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { io, Socket } from 'socket.io-client';
-import type { GameState, Player, RollResult, SkillType, Card, CardType } from 'shared/types';
-import { INVESTIGATORS, ANCIENT_ONES } from 'shared/types';
+import type { GameState, Player, RollResult, SkillType, Card, CardType } from '../../shared/types';
+import { INVESTIGATORS, ANCIENT_ONES } from '../../shared/types';
 
 interface GameStore {
   socket: Socket | null;
