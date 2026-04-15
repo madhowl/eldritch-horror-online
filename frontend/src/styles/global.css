@@ -470,6 +470,101 @@ body {
   margin-left: auto;
 }
 
+.investigator-location {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.mythos-card-btn {
+  background: none;
+  border: none;
+  color: var(--color-mystic);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.mythos-card-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.mythos-card-detail {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--border-radius);
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+}
+
+.mythos-card-detail h3 {
+  color: var(--color-accent);
+  margin-bottom: 12px;
+}
+
+.mythos-effect {
+  color: var(--color-mystic);
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.card-detail {
+  margin: 8px 10px;
+  padding: 10px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-accent-dark);
+  border-radius: var(--border-radius);
+}
+
+.card-detail-name {
+  font-weight: 600;
+  color: var(--color-accent);
+  margin-bottom: 6px;
+}
+
+.card-detail-desc {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+}
+
+.rumor-display {
+  margin: 8px 10px;
+  padding: 10px;
+  background: var(--color-mystic);
+  border-radius: var(--border-radius);
+}
+
+.rumor-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.rumor-doom {
+  font-size: 0.85rem;
+  color: var(--color-danger);
+  margin-top: 4px;
+}
+
+.dice-result-text {
+  color: var(--color-text);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.card-item.selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-dark);
+}
+
 .investigator-selected-msg {
   padding: 12px 20px;
   background: var(--color-success);
