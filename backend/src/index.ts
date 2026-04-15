@@ -2,6 +2,24 @@ import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import cors from 'cors';
+import {
+  validateCreateRoom,
+  validateJoinRoom,
+  validateStartGame,
+  validateInvestigatorSelection,
+  validateMove,
+  validateRoll,
+  validatePhaseChange,
+} from './services/validationService';
+import {
+  initializeGameState,
+  initializeInvestigator,
+  dealStartingCards,
+  nextPhase as advancePhase,
+} from './services/gameInitService';
+import { drawCard } from './services/deckService';
+import type { Room, RoomPlayer, GameState, SkillType, CardType, Player } from 'shared/types';
+import { ANCIENT_ONES, INVESTIGATORS, LOCATIONS } from 'shared/types';
 
 const app = express();
 const httpServer = createServer(app);
@@ -15,24 +33,6 @@ const io = new Server(httpServer, {
 app.use(cors());
 app.use(express.json());
 
-interface Room {
-  id: string;
-  hostId: string;
-  players: Map<string, { id: string; name: string; isHost: boolean }>;
-  gameState: GameState | null;
-  ancientId: string;
-}
-
-interface GameState {
-  id: string;
-  status: 'waiting' | 'starting' | 'playing' | 'finished';
-  players: Array<{ id: string; name: string; isHost: boolean }>;
-  currentPlayerIndex: number;
-  currentPhase: string;
-  round: number;
-  ancientId: string;
-}
-
 const rooms = new Map<string, Room>();
 
 function generateRoomId(): string {
@@ -44,13 +44,28 @@ function generateRoomId(): string {
   return result;
 }
 
+// Привязка socket.id к данным игрока
+const playerSessions = new Map<string, { roomId: string; playerId: string }>();
+
+// Helper для безопасного доступа к gameState
+function getGameState(room: Room): GameState {
+  if (!room.gameState) throw new Error('Game state not initialized');
+  return room.gameState;
+}
+
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
 
   socket.on('create-room', ({ playerName, ancientId = 'azathoth' }) => {
+    const validation = validateCreateRoom(playerName, ancientId);
+    if (!validation.valid) {
+      socket.emit('validation-error', { error: validation.error });
+      return;
+    }
+
     const roomId = generateRoomId();
     const playerId = socket.id;
-    
+
     const room: Room = {
       id: roomId,
       hostId: playerId,
@@ -61,47 +76,39 @@ io.on('connection', (socket) => {
 
     rooms.set(roomId, room);
     socket.join(roomId);
+    playerSessions.set(socket.id, { roomId, playerId });
 
-    const gameState: GameState = {
-      id: roomId,
-      status: 'waiting',
-      players: [{ id: playerId, name: playerName, isHost: true }],
-      currentPlayerIndex: 0,
-      currentPhase: 'mythos',
-      round: 1,
-      ancientId,
-    };
-
+    // Инициализация игрового состояния (статус waiting)
+    const gameState: GameState = initializeGameState(roomId, ancientId, [
+      { id: playerId, name: playerName, investigatorId: '', isHost: true },
+    ]);
+    gameState.status = 'waiting';
     room.gameState = gameState;
+
     socket.emit('room-state', gameState);
     console.log(`Room created: ${roomId} by ${playerName}`);
   });
 
   socket.on('join-room', ({ roomId, playerName }) => {
     const room = rooms.get(roomId);
-    if (!room) {
-      socket.emit('error', 'Комната не найдена');
+    const validation = validateJoinRoom(room, playerName);
+    if (!validation.valid) {
+      socket.emit('validation-error', { error: validation.error });
       return;
     }
 
-    if (room.players.size >= 8) {
-      socket.emit('error', 'Комната полна');
-      return;
-    }
+    if (!room) return; // уже проверено, но TypeScript не знает
 
     const playerId = socket.id;
     room.players.set(playerId, { id: playerId, name: playerName, isHost: false });
     socket.join(roomId);
+    playerSessions.set(socket.id, { roomId, playerId });
 
     const playersArray = Array.from(room.players.values());
+    const newPlayer: Player = { id: playerId, name: playerName, investigatorId: '', isHost: false };
     const gameState: GameState = {
-      id: roomId,
-      status: room.gameState?.status || 'waiting',
-      players: playersArray,
-      currentPlayerIndex: 0,
-      currentPhase: 'mythos',
-      round: 1,
-      ancientId: room.ancientId,
+      ...room.gameState!,
+      players: [...room.gameState!.players, newPlayer],
     };
 
     room.gameState = gameState;
@@ -138,64 +145,146 @@ io.on('connection', (socket) => {
   });
 
   socket.on('start-game', () => {
-    const roomId = Array.from(rooms.keys()).find((id) => {
-      const room = rooms.get(id);
-      return room?.players.has(socket.id);
-    });
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
 
-    if (roomId) {
-      const room = rooms.get(roomId);
-      if (room && room.gameState) {
-        room.gameState.status = 'playing';
-        io.to(roomId).emit('game-state-update', { status: 'playing' });
-        console.log(`Game started in room ${roomId}`);
-      }
+    const room = rooms.get(session.roomId);
+    if (!room || !room.gameState) return;
+
+    const validation = validateStartGame(room, socket.id);
+    if (!validation.valid) {
+      socket.emit('validation-error', { error: validation.error });
+      return;
     }
+
+    // Раздача стартовых карт и запуск
+    room.gameState = dealStartingCards(room.gameState);
+    io.to(session.roomId).emit('game-state-update', { status: 'playing' });
+    io.to(session.roomId).emit('room-state', room.gameState);
+    console.log(`Game started in room ${session.roomId}`);
   });
 
-  socket.on('roll-dice', ({ playerId, diceCount, skill }) => {
+  socket.on('roll-dice', ({ playerId, diceCount, skill, difficulty = 4 }) => {
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
+    const room = rooms.get(session.roomId);
+    if (!room) return;
+
+    const validation = validateRoll(getGameState(room), playerId, skill, difficulty);
+    if (!validation.valid) {
+      socket.emit('validation-error', { error: validation.error });
+      return;
+    }
+
+    const gs = getGameState(room);
     const dice = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 6) + 1);
     const total = dice.reduce((a, b) => a + b, 0);
-    
-    socket.emit('dice-result', {
+    const passed = total >= difficulty;
+
+    const result = {
       dice,
       modifier: 0,
       total,
-      passed: true,
-    });
+      passed,
+      skill: skill as SkillType,
+      difficulty,
+    };
+
+    socket.emit('dice-result', result);
+    io.to(session.roomId).emit('game-state-update', { lastDiceResult: result });
   });
 
   socket.on('next-phase', () => {
-    const roomId = Array.from(rooms.keys()).find((id) => {
-      const room = rooms.get(id);
-      return room?.players.has(socket.id);
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
+    const room = rooms.get(session.roomId);
+    if (!room) return;
+
+    const gs = getGameState(room);
+    const validation = validatePhaseChange(gs, socket.id);
+    if (!validation.valid) {
+      socket.emit('validation-error', { error: validation.error });
+      return;
+    }
+
+    room.gameState = advancePhase(gs);
+    const newGs = getGameState(room);
+    io.to(session.roomId).emit('game-state-update', {
+      currentPhase: newGs.currentPhase,
+      round: newGs.round,
+      currentMythosCard: newGs.currentMythosCard,
+      doom: newGs.doom,
+      won: newGs.won,
+      lost: newGs.lost,
+      status: newGs.status,
     });
 
-    if (roomId) {
-      const room = rooms.get(roomId);
-      if (room && room.gameState) {
-        const phases = ['mythos', 'encounter', 'upkeep', 'travel', 'action', 'ancient'];
-        const currentIndex = phases.indexOf(room.gameState.currentPhase);
-        const nextPhase = phases[(currentIndex + 1) % phases.length];
-        
-        if (nextPhase === 'mythos') {
-          room.gameState.round++;
-        }
-        
-        room.gameState.currentPhase = nextPhase;
-        io.to(roomId).emit('game-state-update', { currentPhase: nextPhase, round: room.gameState.round });
-      }
+    if (newGs.won || newGs.lost) {
+      io.to(session.roomId).emit('game-over', {
+        won: newGs.won,
+        reason: newGs.lost ? 'Doom достиг предела' : 'Все мифосы разыграны',
+      });
     }
   });
 
   socket.on('draw-encounter', ({ playerId }) => {
-    console.log(`Player ${playerId} drew an encounter card`);
-    // TODO: Draw from encounter deck and send to player
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
+    const room = rooms.get(session.roomId);
+    if (!room) return;
+
+    const gs = getGameState(room);
+    const investigator = gs.investigators.find((inv: { playerId: string }) => inv.playerId === playerId);
+    if (!investigator) {
+      socket.emit('validation-error', { error: 'Исследователь не найден' });
+      return;
+    }
+
+    const card = drawCard(gs.decks.encounter);
+    if (card) {
+      investigator.hand.push(card);
+      socket.emit('card-drawn', card);
+      io.to(session.roomId).emit('game-state-update', { investigators: gs.investigators });
+    }
   });
 
   socket.on('move-investigator', ({ playerId, location }) => {
-    console.log(`Player ${playerId} moved to ${location}`);
-    // Broadcast move to all players in room
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
+    const room = rooms.get(session.roomId);
+    if (!room) return;
+
+    const gs = getGameState(room);
+    const validation = validateMove(gs, playerId, location);
+    if (!validation.valid) {
+      socket.emit('validation-error', { error: validation.error });
+      return;
+    }
+
+    const investigator = gs.investigators.find((inv: { playerId: string }) => inv.playerId === playerId);
+    if (investigator) {
+      investigator.location = location;
+      io.to(session.roomId).emit('game-state-update', { investigators: gs.investigators });
+      console.log(`Player ${playerId} moved to ${location}`);
+    }
+  });
+
+  socket.on('game-init', ({ investigatorId, playerName }) => {
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
+    const room = rooms.get(session.roomId);
+    if (!room) return;
+
+    const gs = getGameState(room);
+    const validation = validateInvestigatorSelection(gs, socket.id, investigatorId);
+    if (!validation.valid) {
+      socket.emit('validation-error', { error: validation.error });
+      return;
+    }
+
+    room.gameState = initializeInvestigator(gs, socket.id, investigatorId);
+    io.to(session.roomId).emit('game-state-update', { investigators: getGameState(room).investigators });
+    console.log(`Player ${playerName} selected investigator ${investigatorId}`);
   });
 
   socket.on('disconnect', () => {

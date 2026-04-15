@@ -6,6 +6,21 @@ export interface Player {
   isHost: boolean;
 }
 
+// Комната (серверная структура)
+export interface RoomPlayer {
+  id: string;
+  name: string;
+  isHost: boolean;
+}
+
+export interface Room {
+  id: string;
+  hostId: string;
+  players: Map<string, RoomPlayer>;
+  gameState: GameState | null;
+  ancientId: string;
+}
+
 export interface Investigator {
   id: string;
   name: string;
@@ -99,7 +114,7 @@ export interface AssetCard extends Card {
   type: 'asset';
   cost?: number;
   bonuses: Partial<Record<SkillType, number>>;
-  hands: 1 | 2;
+  hands: 0 | 1 | 2;
 }
 
 export interface SpellCard extends Card {
@@ -141,14 +156,14 @@ export interface Deck<T extends Card = Card> {
 }
 
 export interface DeckConfig {
-  encounter: EncounterCard[];
-  mythos: MythosCard[];
-  asset: AssetCard[];
-  spell: SpellCard[];
-  condition: ConditionCard[];
-  contact: ContactCard[];
-  event: EventCard[];
-  rumor: RumorCard[];
+  encounter: Deck<EncounterCard>;
+  mythos: Deck<MythosCard>;
+  asset: Deck<AssetCard>;
+  spell: Deck<SpellCard>;
+  condition: Deck<ConditionCard>;
+  contact: Deck<ContactCard>;
+  event: Deck<EventCard>;
+  rumor: Deck<RumorCard>;
 }
 
 // Игровое состояние

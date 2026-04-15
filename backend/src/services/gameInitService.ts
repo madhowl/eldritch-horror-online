@@ -7,6 +7,10 @@ import type {
   AncientOne,
   Card,
   Location,
+  MythosCard,
+  SpellCard,
+  ContactCard,
+  AssetCard,
 } from 'shared/types';
 import { INVESTIGATORS, ANCIENT_ONES, LOCATIONS } from 'shared/types';
 import { createInitialDecks, drawCard } from './deckService';
@@ -94,28 +98,24 @@ export function initializeInvestigator(
 // Раздача стартовых ассетов
 function drawStartingAssets(decks: DeckConfig): Card[] {
   const cards: Card[] = [];
-
-  // Раздаём 2 случайных ассета
   for (let i = 0; i < 2; i++) {
-    const card = drawCard(decks.asset);
+    const card = drawCard(decks.asset) as AssetCard | null;
     if (card) cards.push(card);
   }
-
   return cards;
 }
 
 // Раздача стартовой руки при начале игры
 export function dealStartingCards(gameState: GameState): GameState {
   const updatedInvestigators = gameState.investigators.map((investigator) => {
-    // Дополнительные карты при старте
     const additionalCards: Card[] = [];
 
     // 1 случайное заклинание
-    const spell = drawCard(gameState.decks.spell);
+    const spell = drawCard(gameState.decks.spell) as SpellCard | null;
     if (spell) additionalCards.push(spell);
 
     // 1 случайный контакт
-    const contact = drawCard(gameState.decks.contact);
+    const contact = drawCard(gameState.decks.contact) as ContactCard | null;
     if (contact) additionalCards.push(contact);
 
     return {
@@ -136,7 +136,7 @@ export function dealStartingCards(gameState: GameState): GameState {
 // Начало фазы мифоса
 export function startMythosPhase(gameState: GameState): GameState {
   // Розыгрыш карты мифоса
-  const mythosCard = drawCard(gameState.decks.mythos);
+  const mythosCard = drawCard(gameState.decks.mythos) as MythosCard | null;
 
   if (!mythosCard) {
     // Колода пуста - перемешиваем сброс
@@ -185,7 +185,6 @@ export function checkWinConditions(gameState: GameState): GameState {
   }
 
   // Победа: все мифосы разыграны и нет слухов
-  // (упрощённая проверка, полная логика зависит от контента)
   if (gameState.decks.mythos.cards.length === 0 &&
       gameState.decks.mythos.discard.length === 0 &&
       !gameState.currentRumor) {
