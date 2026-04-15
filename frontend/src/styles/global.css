@@ -373,6 +373,122 @@ body {
   100% { transform: rotateX(0) rotateY(0); }
 }
 
+/* Error Banner */
+.error-banner {
+  width: 100%;
+  max-width: 800px;
+  padding: 12px 20px;
+  background: var(--color-danger);
+  color: var(--color-text);
+  border-radius: var(--border-radius);
+  margin: 10px auto;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1rem;
+}
+
+.error-close {
+  font-weight: bold;
+  margin-left: 12px;
+}
+
+/* Investigator Selection */
+.investigator-selection {
+  width: 100%;
+  max-width: 900px;
+  margin-bottom: 20px;
+}
+
+.investigator-selection h3 {
+  color: var(--color-accent);
+  margin-bottom: 16px;
+  font-size: 1.3rem;
+}
+
+.investigator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.investigator-card {
+  padding: 16px;
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent-dark);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: left;
+}
+
+.investigator-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.investigator-card.selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-dark);
+}
+
+.inv-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  margin-bottom: 8px;
+}
+
+.inv-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.inv-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.skill {
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  background: var(--color-bg);
+  border-radius: 3px;
+  color: var(--color-text-muted);
+}
+
+.player-investigator {
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  margin-left: auto;
+}
+
+.investigator-selected-msg {
+  padding: 12px 20px;
+  background: var(--color-success);
+  border-radius: var(--border-radius);
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+
+.doom-counter {
+  font-size: 1.1rem;
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.mythos-card-name {
+  color: var(--color-mystic);
+  font-weight: 400;
+}
+
 /* Modal */
 .modal-overlay {
   position: fixed;
@@ -382,6 +498,22 @@ body {
   align-items: center;
   justify-content: center;
   z-index: 1000;
+}
+
+.input {
+  width: 100%;
+  padding: 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-accent-dark);
+  border-radius: var(--border-radius);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-accent);
 }
 
 .modal {

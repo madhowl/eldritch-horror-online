@@ -106,13 +106,19 @@ function GameBoard() {
     <div className="game-board">
       <div className="board-header">
         <div className="phase-indicator">
-          Фаза: {currentPhase === 'mythos' ? 'Мифос' : 
-                 currentPhase === 'encounter' ? 'Столкновение' : 
-                 currentPhase === 'upkeep' ? 'Подготовка' : 
-                 currentPhase === 'travel' ? 'Путешествие' : 
+          Фаза: {currentPhase === 'mythos' ? 'Мифос' :
+                 currentPhase === 'encounter' ? 'Столкновение' :
+                 currentPhase === 'upkeep' ? 'Подготовка' :
+                 currentPhase === 'travel' ? 'Путешествие' :
                  currentPhase === 'action' ? 'Действие' : 'Древний'}
+          {' '}• Раунд {round}
         </div>
-        <div className="round-counter">Раунд {round}</div>
+        <div className="doom-counter">
+          Doom: {gameState?.doom || 0}/{gameState?.doomTrack || 13}
+          {gameState?.currentMythosCard && (
+            <span className="mythos-card-name"> | {gameState.currentMythosCard.name}</span>
+          )}
+        </div>
       </div>
 
       <div className="board-content">

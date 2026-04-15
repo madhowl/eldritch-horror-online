@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { io, Socket } from 'socket.io-client';
-import type { GameState, Player, RollResult, SkillType } from 'shared/types';
+import type { GameState, Player, RollResult, SkillType, Card, CardType } from 'shared/types';
+import { INVESTIGATORS, ANCIENT_ONES } from 'shared/types';
 
 interface GameStore {
   socket: Socket | null;
@@ -8,18 +9,25 @@ interface GameStore {
   playerId: string | null;
   isConnecting: boolean;
   error: string | null;
-  
+  selectedInvestigator: string | null;
+  investigators: typeof INVESTIGATORS;
+  ancientOnes: typeof ANCIENT_ONES;
+  availableInvestigators: typeof INVESTIGATORS;
+
   connect: () => void;
   disconnect: () => void;
   createRoom: (playerName: string, ancientId?: string) => void;
   joinRoom: (roomId: string, playerName: string) => void;
   leaveRoom: () => void;
+  selectInvestigator: (investigatorId: string) => void;
   startGame: () => void;
-  rollDice: (diceCount: number, skill?: SkillType) => void;
+  rollDice: (diceCount: number, skill?: SkillType, difficulty?: number) => void;
   playCard: (cardId: string) => void;
   moveInvestigator: (location: string) => void;
   drawEncounter: () => void;
+  drawCard: (cardType: CardType) => void;
   nextPhase: () => void;
+  clearError: () => void;
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -28,6 +36,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   playerId: null,
   isConnecting: false,
   error: null,
+  selectedInvestigator: null,
+  investigators: INVESTIGATORS,
+  ancientOnes: ANCIENT_ONES,
+  availableInvestigators: INVESTIGATORS,
 
   connect: () => {
     const state = get();
@@ -90,6 +102,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
       set({ error });
     });
 
+    socket.on('validation-error', ({ error }: { error: string }) => {
+      set({ error });
+    });
+
+    socket.on('card-drawn', (card: Card) => {
+      console.log('Card drawn:', card);
+    });
+
+    socket.on('game-over', ({ won, reason }: { won: boolean; reason: string }) => {
+      set({ error: won ? `Победа! ${reason}` : `Поражение: ${reason}` });
+    });
+
     set({ isConnecting: true });
   },
 
@@ -119,7 +143,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { socket } = get();
     if (socket) {
       socket.emit('leave-room');
-      set({ gameState: null });
+      set({ gameState: null, selectedInvestigator: null });
+    }
+  },
+
+  selectInvestigator: (investigatorId: string) => {
+    const { socket, playerId } = get();
+    if (socket && playerId) {
+      socket.emit('game-init', { investigatorId, playerName: '' });
+      set({ selectedInvestigator: investigatorId });
     }
   },
 
@@ -163,5 +195,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (socket) {
       socket.emit('next-phase');
     }
+  },
+
+  drawCard: (cardType: CardType) => {
+    const { socket, playerId } = get();
+    if (socket && playerId) {
+      socket.emit('draw-card', { playerId, cardType });
+    }
+  },
+
+  clearError: () => {
+    set({ error: null });
   },
 }));
