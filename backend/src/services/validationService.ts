@@ -1,5 +1,5 @@
-import type { GameState, Room, Player, ActiveInvestigator, Location, ValidationResult, SkillType } from 'shared/types';
-import { LOCATIONS, INVESTIGATORS, ANCIENT_ONES } from 'shared/types';
+import type { GameState, Room, Player, ActiveInvestigator, Location, ValidationResult, SkillType } from '../../../shared/types';
+import { LOCATIONS, INVESTIGATORS, ANCIENT_ONES } from '../../../shared/types';
 
 const MAX_PLAYERS = 8;
 const MIN_PLAYERS_TO_START = 1;
@@ -71,31 +71,20 @@ export function validateInvestigatorSelection(
   playerId: string,
   investigatorId: string
 ): ValidationResult {
-  // Проверка, что игрок в игре
-  const player = gameState.players.find((p) => p.id === playerId);
+  const player = gameState.players.find((p: { id: string }) => p.id === playerId);
   if (!player) {
     return { valid: false, error: 'Игрок не найден' };
   }
-  // Проверка, что исследователь существует
-  const investigator = INVESTIGATORS.find((i) => i.id === investigatorId);
+  const investigator = INVESTIGATORS.find((i: { id: string }) => i.id === investigatorId);
   if (!investigator) {
     return { valid: false, error: 'Неизвестный исследователь' };
   }
-  // Проверка, что исследователь ещё не выбран
+  // Проверка, что исследователь ещё не выбран другим игроком
   const alreadySelected = gameState.investigators.find(
-    (inv) => inv.investigator.id === investigatorId
+    (inv: { investigator: { id: string }; playerId: string }) => inv.investigator.id === investigatorId && inv.playerId !== playerId
   );
   if (alreadySelected) {
-    return { valid: false, error: 'Этот исследователь уже выбран' };
-  }
-  // Проверка уникальности
-  if (investigator.uniqueCard) {
-    const uniqueInvestigators = gameState.investigators.filter(
-      (inv) => inv.investigator.uniqueCard
-    ).length;
-    if (uniqueInvestigators >= 1) {
-      return { valid: false, error: 'Уникальный исследователь уже выбран' };
-    }
+    return { valid: false, error: 'Этот исследователь уже выбран другим игроком' };
   }
   return { valid: true };
 }

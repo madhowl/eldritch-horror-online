@@ -18,8 +18,8 @@ import {
   nextPhase as advancePhase,
 } from './services/gameInitService';
 import { drawCard } from './services/deckService';
-import type { Room, RoomPlayer, GameState, SkillType, CardType, Player } from 'shared/types';
-import { ANCIENT_ONES, INVESTIGATORS, LOCATIONS } from 'shared/types';
+import type { Room, RoomPlayer, GameState, SkillType, CardType, Player } from '../../shared/types';
+import { ANCIENT_ONES, INVESTIGATORS, LOCATIONS } from '../../shared/types';
 
 const app = express();
 const httpServer = createServer(app);

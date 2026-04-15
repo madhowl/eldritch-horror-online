@@ -11,8 +11,8 @@ import type {
   SpellCard,
   ContactCard,
   AssetCard,
-} from 'shared/types';
-import { INVESTIGATORS, ANCIENT_ONES, LOCATIONS } from 'shared/types';
+} from '../../../shared/types';
+import { INVESTIGATORS, ANCIENT_ONES, LOCATIONS } from '../../../shared/types';
 import { createInitialDecks, drawCard } from './deckService';
 
 // Инициализация игрового состояния
@@ -59,13 +59,10 @@ export function initializeInvestigator(
     throw new Error(`Investigator ${investigatorId} not found`);
   }
 
-  // Проверяем, что исследователь ещё не выбран
-  const alreadySelected = gameState.investigators.find(
-    (inv) => inv.investigator.id === investigatorId
+  // Удаляем предыдущего исследователя этого игрока
+  const filteredInvestigators = gameState.investigators.filter(
+    (inv) => inv.playerId !== playerId
   );
-  if (alreadySelected) {
-    throw new Error(`Investigator ${investigatorId} already selected`);
-  }
 
   // Стартовая рука: 2 ассета + 1 условие
   const hand: Card[] = [];
@@ -91,7 +88,7 @@ export function initializeInvestigator(
 
   return {
     ...gameState,
-    investigators: [...gameState.investigators, investigatorObj],
+    investigators: [...filteredInvestigators, investigatorObj],
   };
 }
 

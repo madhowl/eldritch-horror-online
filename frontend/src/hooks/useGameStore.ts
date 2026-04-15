@@ -60,13 +60,22 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
 
     socket.on('room-state', (gameState: GameState) => {
-      set({ gameState });
+      const selectedIds = new Set(gameState.investigators.map((inv) => inv.investigator.id));
+      set({
+        gameState,
+        availableInvestigators: INVESTIGATORS.filter((inv) => !selectedIds.has(inv.id)),
+      });
     });
 
     socket.on('game-state-update', (update: Partial<GameState>) => {
       const current = get().gameState;
       if (current) {
-        set({ gameState: { ...current, ...update } as GameState });
+        const newGs = { ...current, ...update } as GameState;
+        const selectedIds = new Set(newGs.investigators.map((inv) => inv.investigator.id));
+        set({
+          gameState: newGs,
+          availableInvestigators: INVESTIGATORS.filter((inv) => !selectedIds.has(inv.id)),
+        });
       }
     });
 

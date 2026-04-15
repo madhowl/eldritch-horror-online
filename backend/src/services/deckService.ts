@@ -11,7 +11,7 @@ import type {
   RumorCard,
   DeckConfig,
   Deck,
-} from 'shared/types';
+} from '../../../shared/types';
 
 // Утилита для перемешивания (Fisher-Yates)
 export function shuffle<T>(array: T[]): T[] {
