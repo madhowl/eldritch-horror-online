@@ -157,11 +157,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   selectInvestigator: (investigatorId: string) => {
-    const { socket, playerId } = get();
-    if (socket && playerId) {
-      socket.emit('game-init', { investigatorId, playerName: '' });
-      set({ selectedInvestigator: investigatorId });
-    }
+    const { socket, playerId, gameState } = get();
+    if (!socket || !playerId || !gameState) return;
+
+    socket.emit('game-init', { investigatorId, playerName: '' });
+    set({ selectedInvestigator: investigatorId });
   },
 
   startGame: () => {

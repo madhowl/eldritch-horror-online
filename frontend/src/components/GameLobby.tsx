@@ -14,8 +14,9 @@ function GameLobby() {
 
   const currentPlayer = gameState?.players[0];
   const roomId = gameState?.id || '';
-  const myInvestigator = gameState?.investigators.find((inv: { playerId: string }) => inv.playerId === useGameStore.getState().playerId);
-  const hasSelectedInvestigator = !!myInvestigator;
+  const myInvestigator = gameState?.investigators.find(
+    (inv: { playerId: string }) => inv.playerId === useGameStore.getState().playerId
+  );
 
   const handleCreateRoom = () => {
     if (playerName.trim()) {
@@ -109,34 +110,33 @@ function GameLobby() {
             })}
           </div>
 
-          {!hasSelectedInvestigator && (
-            <div className="investigator-selection">
-              <h3>Выберите исследователя</h3>
-              <div className="investigator-grid">
-                {availableInvestigators.map((inv: Investigator) => (
-                  <button key={inv.id} className={`investigator-card ${selectedInvestigator === inv.id ? 'selected' : ''}`}
-                    onClick={() => selectInvestigator(inv.id)}>
-                    <div className="inv-name">{inv.name}</div>
-                    <div className="inv-stats">
-                      <span>🧠{inv.maxSanity}</span>
-                      <span>❤️{inv.maxStamina}</span>
-                    </div>
-                    <div className="inv-skills">
-                      {Object.entries(inv.stats).map(([skill, val]) => (
-                        <span key={skill} className="skill">{skill[0].toUpperCase()}: {val}</span>
-                      ))}
-                    </div>
-                  </button>
-                ))}
-              </div>
+          {myInvestigator && (
+            <div className="investigator-selected-msg">
+              ✅ <strong>{myInvestigator.investigator.name}</strong>
             </div>
           )}
 
-          {hasSelectedInvestigator && (
-            <div className="investigator-selected-msg">
-              ✅ Вы играете за: <strong>{myInvestigator?.investigator.name}</strong>
+          <div className="investigator-selection">
+            <h3>{myInvestigator ? 'Сменить исследователя' : 'Выберите исследователя'}</h3>
+            <div className="investigator-grid">
+              {availableInvestigators.map((inv: Investigator) => (
+                <button key={inv.id}
+                  className={`investigator-card ${selectedInvestigator === inv.id ? 'selected' : ''}`}
+                  onClick={() => selectInvestigator(inv.id)}>
+                  <div className="inv-name">{inv.name}</div>
+                  <div className="inv-stats">
+                    <span>🧠{inv.maxSanity}</span>
+                    <span>❤️{inv.maxStamina}</span>
+                  </div>
+                  <div className="inv-skills">
+                    {Object.entries(inv.stats).map(([skill, val]) => (
+                      <span key={skill} className="skill">{skill[0].toUpperCase()}: {val}</span>
+                    ))}
+                  </div>
+                </button>
+              ))}
             </div>
-          )}
+          </div>
 
           <div className="lobby-actions">
             {currentPlayer?.isHost && (

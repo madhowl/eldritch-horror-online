@@ -88,7 +88,9 @@ function GameBoard() {
     appRef.current = app;
 
     return () => {
-      app.destroy(true);
+      try {
+        app.destroy(true);
+      } catch (e) { /* PixiJS 8 cleanup bug */ }
     };
   }, []);
 
