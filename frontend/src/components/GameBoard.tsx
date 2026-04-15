@@ -177,9 +177,9 @@ function GameBoard() {
         <div className="doom-counter">
           Doom: {gameState?.doom || 0}/{gameState?.doomTrack || 13}
           {gameState?.currentMythosCard && (
-            <button className="mythos-card-btn" onClick={() => setShowMythosCard(!showMythosCard)}>
-              {' '}| {gameState.currentMythosCard.name}
-            </button>
+            <span className="mythos-card-inline" onClick={() => setShowMythosCard(true)}>
+              {' '}📜 {gameState.currentMythosCard.name}
+            </span>
           )}
         </div>
       </div>

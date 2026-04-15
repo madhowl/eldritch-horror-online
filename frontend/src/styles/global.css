@@ -476,6 +476,17 @@ body {
   margin-top: 2px;
 }
 
+.mythos-card-inline {
+  cursor: pointer;
+  color: var(--color-mystic);
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+
+.mythos-card-inline:hover {
+  color: var(--color-accent);
+}
+
 .mythos-card-btn {
   background: none;
   border: none;

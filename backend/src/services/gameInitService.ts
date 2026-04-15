@@ -106,20 +106,20 @@ function drawStartingAssets(decks: DeckConfig): Card[] {
 export function dealStartingCards(gameState: GameState): GameState {
   const updatedInvestigators = gameState.investigators.map((investigator) => {
     const additionalCards: Card[] = [];
-
-    // 1 случайное заклинание
     const spell = drawCard(gameState.decks.spell) as SpellCard | null;
     if (spell) additionalCards.push(spell);
-
-    // 1 случайный контакт
     const contact = drawCard(gameState.decks.contact) as ContactCard | null;
     if (contact) additionalCards.push(contact);
-
     return {
       ...investigator,
       hand: [...investigator.hand, ...additionalCards],
     };
   });
+
+  // Разыгрываем первую карту мифоса
+  const mythosCard = drawCard(gameState.decks.mythos) as MythosCard | null;
+  let doom = gameState.doom;
+  if (mythosCard?.doom) doom += mythosCard.doom;
 
   return {
     ...gameState,
@@ -127,6 +127,8 @@ export function dealStartingCards(gameState: GameState): GameState {
     status: 'playing',
     currentPhase: 'mythos',
     round: 1,
+    currentMythosCard: mythosCard || undefined,
+    doom,
   };
 }
 
