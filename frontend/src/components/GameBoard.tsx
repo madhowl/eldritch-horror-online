@@ -6,9 +6,8 @@ import type { ActiveInvestigator, Card } from 'shared/types';
 function GameBoard() {
   const canvasRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
-  const { gameState, drawEncounter, nextPhase, rollDice, moveInvestigator, playerId } = useGameStore();
+  const { gameState, drawEncounter, nextPhase, rollDice, playerId } = useGameStore();
   const [showDice, setShowDice] = useState(false);
-  const [diceResults, setDiceResults] = useState<{ dice: number[]; total: number; passed: boolean } | null>(null);
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
   const [showMythosCard, setShowMythosCard] = useState(false);
 
@@ -273,7 +272,7 @@ function GameBoard() {
         <div className="dice-overlay" onClick={() => setShowDice(false)}>
           <div className="dice-container">
             <div className="dice-result-text">
-              {diceResults ? `Результат: ${diceResults.dice.join(' + ')} = ${diceResults.total}` : 'Бросок...'}
+              Бросок кубов...
             </div>
           </div>
         </div>

@@ -288,6 +288,27 @@ export interface RollResult {
   passed: boolean;
   skill: SkillType;
   difficulty: number;
+  investigatorId?: string;
+  blessings?: number;
+  curses?: number;
+}
+
+// Боевая система
+export interface CombatRound {
+  investigatorAttack: number;
+  monsterAttack: number;
+  damageDealt: number;
+  horrorDealt: number;
+  round: number;
+}
+
+export interface CombatState {
+  isActive: boolean;
+  monster: Monster;
+  investigatorId: string;
+  rounds: CombatRound[];
+  won: boolean;
+  fled: boolean;
 }
 
 // Валидация действий
@@ -321,6 +342,9 @@ export interface RoomEvents {
     diceCount: number;
     skill?: SkillType;
     difficulty?: number;
+    modifier?: number;
+    blessings?: number;
+    curses?: number;
   };
   'dice-result': RollResult;
   'play-card': {
@@ -346,4 +370,14 @@ export interface RoomEvents {
   'validation-error': {
     error: string;
   };
+  'start-combat': {
+    playerId: string;
+    monsterId: string;
+  };
+  'combat-action': {
+    playerId: string;
+    action: 'attack' | 'flee' | 'use-item';
+    itemId?: string;
+  };
+  'combat-result': CombatState;
 }
