@@ -2,6 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import { useGameStore } from '../hooks/useGameStore';
 import type { ActiveInvestigator, Card } from 'shared/types';
+import { CardComponent } from './Card';
+import { TokenPool } from './Token';
+import { 
+  DiceRollAnimation, 
+  PhaseTransitionAnimation,
+  CardDrawAnimation
+} from './Animations';
+import './GameBoard.css';
 
 function GameBoard() {
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -163,8 +171,14 @@ function GameBoard() {
     const skill = 'luck';
     const difficulty = 4;
     rollDice(3, skill, difficulty);
-    setShowDice(true);
-    setTimeout(() => setShowDice(false), 2000);
+  };
+
+  const handleDrawCard = () => {
+    drawEncounter();
+  };
+
+  const handleNextPhase = () => {
+    nextPhase();
   };
 
   return (
@@ -231,17 +245,28 @@ function GameBoard() {
 
           <div className="player-hand">
             <div className="hand-title">Карты ({currentInvestigator?.hand?.length || 0})</div>
-            <div className="cards-list">
+            <div className="cards-list-horizontal">
               {currentInvestigator?.hand?.map((card: Card) => (
-                <div key={card.id} className={`card-item ${selectedCard?.id === card.id ? 'selected' : ''}`}
-                  onClick={() => setSelectedCard(card)}>
-                  {card.name}
-                </div>
+                <CardComponent 
+                  key={card.id} 
+                  card={card} 
+                  selected={selectedCard?.id === card.id}
+                  onClick={() => setSelectedCard(card)}
+                />
               ))}
               {(!currentInvestigator?.hand || currentInvestigator.hand.length === 0) && (
                 <div className="card-item empty">Нет карт</div>
               )}
             </div>
+          </div>
+
+          <div className="token-section">
+            <div className="section-title">Жетоны</div>
+            <TokenPool 
+              clues={currentInvestigator?.clues || 0}
+              money={currentInvestigator?.money || 0}
+              doom={gameState?.doom || 0}
+            />
           </div>
 
           {selectedCard && (
@@ -264,19 +289,9 @@ function GameBoard() {
 
       <div className="board-footer">
         <button className="action-btn" onClick={handleRollDice}>🎲 Бросить кубы</button>
-        <button className="action-btn" onClick={drawEncounter}>🃏 Взять карту</button>
-        <button className="action-btn" onClick={nextPhase}>⏭ Следующая фаза</button>
+        <button className="action-btn" onClick={handleDrawCard}>🃏 Взять карту</button>
+        <button className="action-btn" onClick={handleNextPhase}>⏭ Следующая фаза</button>
       </div>
-
-      {showDice && (
-        <div className="dice-overlay" onClick={() => setShowDice(false)}>
-          <div className="dice-container">
-            <div className="dice-result-text">
-              Бросок кубов...
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

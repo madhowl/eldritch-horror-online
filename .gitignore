@@ -1,17 +1,25 @@
+```
+# TypeScript/JavaScript build artifacts
+*.d.ts.map
+
+# Dependencies
 node_modules/
+
+# Build outputs
 dist/
 build/
-*.tsbuildinfo
+target/
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Environment variables
 .env
 .env.local
-.env.*.local
-.DS_Store
-*.log
-.vscode/settings.json
+*.env.*
+
+# Editors
+.vscode/
 .idea/
-frontend/node_modules/.vite/
-backend/dist/
-shared/types/*.js
-shared/types/*.js.map
-shared/types/*.d.ts
-shared/types/*.d.ts.map
+```
