@@ -1,0 +1,445 @@
+.card-display {
+  background: var(--color-bg-secondary);
+  border: 2px solid;
+  border-radius: var(--border-radius);
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-display:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(201, 162, 39, 0.3);
+}
+
+.card-display.selected {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(201, 162, 39, 0.5);
+  filter: brightness(1.1);
+}
+
+/* Sizes */
+.card-small {
+  width: 120px;
+  min-height: 160px;
+  font-size: 0.75rem;
+}
+
+.card-medium {
+  width: 160px;
+  min-height: 220px;
+  font-size: 0.85rem;
+}
+
+.card-large {
+  width: 220px;
+  min-height: 300px;
+  font-size: 1rem;
+}
+
+/* Card Header */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-accent-dark);
+}
+
+.card-type-icon {
+  font-size: 1.1em;
+}
+
+.card-type {
+  font-size: 0.7em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* Card Name */
+.card-name {
+  font-weight: 600;
+  color: var(--color-accent);
+  margin-bottom: 8px;
+  font-size: 1.1em;
+  line-height: 1.3;
+}
+
+/* Card Description */
+.card-description {
+  color: var(--color-text);
+  font-size: 0.9em;
+  line-height: 1.4;
+  flex: 1;
+}
+
+/* Card Cost */
+.card-cost,
+.card-hands {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 0.85em;
+  background: var(--color-bg);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.card-hands {
+  top: auto;
+  bottom: 8px;
+  right: 8px;
+}
+
+/* Spell Costs */
+.card-spell-cost {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.85em;
+}
+
+.sanity-cost {
+  color: var(--color-mystic);
+}
+
+.stamina-cost {
+  color: var(--color-danger);
+}
+
+/* Bonuses */
+.card-bonuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.bonus-tag {
+  font-size: 0.75em;
+  padding: 2px 6px;
+  background: var(--color-success);
+  border-radius: 3px;
+  color: var(--color-text);
+}
+
+/* Condition Cards */
+.card-condition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 6px;
+  border-radius: 3px;
+  font-size: 0.85em;
+}
+
+.card-condition.negative {
+  background: rgba(139, 41, 66, 0.2);
+  border: 1px solid var(--color-danger);
+}
+
+.card-condition.positive {
+  background: rgba(45, 90, 61, 0.2);
+  border: 1px solid var(--color-success);
+}
+
+.penalty-tag {
+  padding: 2px 4px;
+  background: var(--color-bg);
+  border-radius: 2px;
+}
+
+/* Contact Location */
+.card-contact-location {
+  margin-top: 8px;
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+}
+
+/* Expanded Details */
+.card-details-expanded {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-accent-dark);
+  font-size: 0.75em;
+  color: var(--color-text-muted);
+}
+
+/* Card Animations */
+@keyframes cardDraw {
+  from {
+    opacity: 0;
+    transform: translateY(-50px) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes cardHover {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes cardPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(201, 162, 39, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(201, 162, 39, 0.6);
+  }
+}
+
+.card-draw {
+  animation: cardDraw 0.4s ease-out;
+}
+
+.card-hover {
+  animation: cardHover 2s ease-in-out infinite;
+}
+
+.card-pulse {
+  animation: cardPulse 1.5s ease-in-out infinite;
+}
+
+/* Card Back Design */
+.card-back {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%);
+  border: 3px solid var(--color-accent-dark);
+  border-radius: var(--border-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-back::before {
+  content: '';
+  position: absolute;
+  width: 80%;
+  height: 80%;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  opacity: 0.3;
+}
+
+.card-back::after {
+  content: '👁️';
+  font-size: 3rem;
+  opacity: 0.5;
+}
+
+/* Card Stack */
+.card-stack {
+  position: relative;
+  width: 160px;
+  height: 220px;
+}
+
+.card-stack .card-display {
+  position: absolute;
+  transition: all 0.3s ease;
+}
+
+.card-stack .card-display:nth-child(1) {
+  transform: translateX(0);
+}
+
+.card-stack .card-display:nth-child(2) {
+  transform: translateX(10px);
+}
+
+.card-stack .card-display:nth-child(3) {
+  transform: translateX(20px);
+}
+
+.card-stack .card-display:nth-child(n+4) {
+  transform: translateX(30px);
+}
+
+/* Token Styles */
+.token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.token:hover {
+  transform: scale(1.15);
+}
+
+.token.clue {
+  background: var(--color-accent);
+  color: var(--color-bg);
+  border: 2px solid var(--color-accent-dark);
+}
+
+.token.doom {
+  background: var(--color-danger);
+  color: var(--color-text);
+  border: 2px solid #5a1a2a;
+}
+
+.token.health {
+  background: var(--color-success);
+  color: var(--color-text);
+  border: 2px solid #1a3a2a;
+}
+
+.token.sanity {
+  background: var(--color-mystic);
+  color: var(--color-text);
+  border: 2px solid #2a1a4a;
+}
+
+.token.money {
+  background: #c9a227;
+  color: var(--color-bg);
+  border: 2px solid #8b6914;
+}
+
+.token.blessing {
+  background: #e8d4a0;
+  color: var(--color-bg);
+  border: 2px solid #c9a227;
+}
+
+.token.curse {
+  background: #4a3d6e;
+  color: var(--color-text);
+  border: 2px solid #2a1a4a;
+}
+
+/* Token Counter */
+.token-counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--border-radius);
+}
+
+.token-counter-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.token-counter-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Token Pool */
+.token-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-bg);
+  border-radius: var(--border-radius);
+}
+
+/* Dice Styles */
+.die {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0a0a0f;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.die.rolling {
+  animation: diceRoll 0.5s ease-out;
+}
+
+.die.success {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+  color: white;
+}
+
+.die.failure {
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+  color: white;
+}
+
+@keyframes diceRoll {
+  0% {
+    transform: rotateX(0) rotateY(0) scale(1);
+  }
+  25% {
+    transform: rotateX(90deg) rotateY(45deg) scale(1.1);
+  }
+  50% {
+    transform: rotateX(180deg) rotateY(90deg) scale(1);
+  }
+  75% {
+    transform: rotateX(270deg) rotateY(135deg) scale(1.1);
+  }
+  100% {
+    transform: rotateX(360deg) rotateY(180deg) scale(1);
+  }
+}
+
+/* Dice Pool Display */
+.dice-pool {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--border-radius);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Elder Sign */
+.elder-sign {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  animation: elderSignGlow 2s ease-in-out infinite;
+}
+
+@keyframes elderSignGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(201, 162, 39, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(201, 162, 39, 0.7);
+  }
+}

@@ -1,0 +1,463 @@
+.inventory-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+  background: var(--color-bg);
+  border-radius: var(--border-radius);
+  height: 100%;
+}
+
+/* Resources Display */
+.inventory-resources {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-accent-dark);
+}
+
+.resource-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--border-radius);
+  min-width: 80px;
+}
+
+.resource-item.clue {
+  border: 2px solid var(--color-accent);
+}
+
+.resource-item.money {
+  border: 2px solid var(--color-success);
+}
+
+.resource-icon {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+.resource-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.resource-label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Tabs */
+.inventory-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--color-bg-secondary);
+  padding: 4px;
+  border-radius: var(--border-radius);
+}
+
+.inventory-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--border-radius) - 2px);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.inventory-tab:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.inventory-tab.active {
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+.tab-icon {
+  font-size: 1rem;
+}
+
+.tab-count {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+}
+
+.inventory-tab.active .tab-count {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Content Grid */
+.inventory-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  padding: 4px;
+}
+
+/* Inventory Items */
+.inventory-item {
+  position: relative;
+  padding: 12px;
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent-dark);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.inventory-item:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(201, 162, 39, 0.3);
+}
+
+.inventory-item.selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-dark);
+  box-shadow: 0 0 20px rgba(201, 162, 39, 0.5);
+}
+
+.inventory-item.spell {
+  border-color: var(--color-mystic);
+}
+
+.inventory-item.spell:hover,
+.inventory-item.spell.selected {
+  border-color: #a86d9e;
+  box-shadow: 0 6px 16px rgba(168, 109, 158, 0.3);
+}
+
+.inventory-item.condition.negative {
+  border-color: var(--color-danger);
+}
+
+.inventory-item.condition.negative:hover,
+.inventory-item.condition.negative.selected {
+  box-shadow: 0 6px 16px rgba(139, 41, 66, 0.3);
+}
+
+.inventory-item.condition.positive {
+  border-color: var(--color-success);
+}
+
+.inventory-item.condition.positive:hover,
+.inventory-item.condition.positive.selected {
+  box-shadow: 0 6px 16px rgba(45, 90, 61, 0.3);
+}
+
+.inventory-item.contact {
+  border-color: #4a6e8b;
+}
+
+.inventory-item.contact:hover,
+.inventory-item.contact.selected {
+  box-shadow: 0 6px 16px rgba(74, 110, 139, 0.3);
+}
+
+.item-icon {
+  font-size: 2rem;
+  margin-bottom: 4px;
+}
+
+.item-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.item-cost,
+.item-hands {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.spell-costs {
+  display: flex;
+  gap: 6px;
+  font-size: 0.7rem;
+}
+
+.cost-sanity {
+  color: var(--color-mystic);
+}
+
+.cost-stamina {
+  color: var(--color-danger);
+}
+
+.item-bonuses,
+.condition-penalties {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bonus-badge {
+  background: var(--color-success);
+  color: var(--color-text);
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.penalty-badge {
+  background: var(--color-danger);
+  color: var(--color-text);
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.contact-location,
+.contact-bonus {
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+}
+
+.empty-inventory-message {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: 30px;
+  font-size: 0.9rem;
+}
+
+/* Detail Panel */
+.inventory-detail-panel {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  animation: slideInUp 0.3s ease-out;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-accent-dark);
+}
+
+.detail-title {
+  font-weight: 600;
+  color: var(--color-accent);
+  font-size: 1rem;
+}
+
+.detail-close {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.detail-close:hover {
+  color: var(--color-danger);
+}
+
+.detail-body {
+  padding: 15px;
+}
+
+.detail-description {
+  font-size: 0.9rem;
+  color: var(--color-text);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.detail-stat {
+  font-size: 0.85rem;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.detail-stat strong {
+  color: var(--color-accent);
+  margin-right: 6px;
+}
+
+.detail-section {
+  margin-bottom: 12px;
+}
+
+.detail-section strong {
+  display: block;
+  color: var(--color-accent);
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+
+.bonus-list,
+.penalty-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bonus-tag {
+  background: var(--color-success);
+  color: var(--color-text);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.penalty-tag {
+  background: var(--color-danger);
+  color: var(--color-text);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 15px;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-accent-dark);
+}
+
+.action-use,
+.action-discard,
+.action-remove {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-use {
+  background: var(--color-success);
+  color: var(--color-text);
+}
+
+.action-use:hover {
+  background: #3d7a53;
+  transform: translateY(-2px);
+}
+
+.action-discard {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-danger);
+}
+
+.action-discard:hover {
+  background: var(--color-danger);
+  transform: translateY(-2px);
+}
+
+.action-remove {
+  background: var(--color-mystic);
+  color: var(--color-text);
+}
+
+.action-remove:hover {
+  background: #5a4d7e;
+  transform: translateY(-2px);
+}
+
+/* Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .inventory-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+
+  .inventory-item {
+    min-height: 100px;
+    padding: 8px;
+  }
+
+  .item-icon {
+    font-size: 1.5rem;
+  }
+
+  .item-name {
+    font-size: 0.7rem;
+  }
+
+  .inventory-resources {
+    gap: 8px;
+  }
+
+  .resource-item {
+    min-width: 60px;
+    padding: 6px 10px;
+  }
+
+  .resource-icon {
+    font-size: 1.2rem;
+  }
+
+  .resource-value {
+    font-size: 1rem;
+  }
+
+  .inventory-tab {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+  }
+
+  .tab-label {
+    display: none;
+  }
+}
