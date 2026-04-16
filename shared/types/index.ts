@@ -115,6 +115,11 @@ export interface AssetCard extends Card {
   cost?: number;
   bonuses: Partial<Record<SkillType, number>>;
   hands: 0 | 1 | 2;
+  assetStats?: {
+    skill?: string;
+    modifier?: number;
+    price?: number;
+  };
 }
 
 export interface SpellCard extends Card {
@@ -122,12 +127,20 @@ export interface SpellCard extends Card {
   sanityCost: number;
   staminaCost: number;
   bonuses: Partial<Record<SkillType, number>>;
+  spellStats?: {
+    skill?: number;
+    combat?: number;
+  };
 }
 
 export interface ConditionCard extends Card {
   type: 'condition';
   penalty: Partial<Record<SkillType, number>>;
   isNegative: boolean;
+  conditionStats?: {
+    sanity?: number;
+    stamina?: number;
+  };
 }
 
 export interface ContactCard extends Card {
@@ -178,6 +191,7 @@ export interface GameState {
   ancient: AncientOne;
   decks: DeckConfig;
   currentMythosCard?: MythosCard;
+  currentEncounterCard?: EncounterCard;
   currentRumor?: RumorCard;
   board: BoardState;
   investigators: ActiveInvestigator[];
@@ -188,6 +202,7 @@ export interface GameState {
   doomTrack: number;
   won: boolean;
   lost: boolean;
+  combatState?: CombatState;
 }
 
 export type GameStatus = 'waiting' | 'starting' | 'playing' | 'finished';

@@ -18,6 +18,7 @@ import {
   nextPhase as advancePhase,
 } from './services/gameInitService';
 import { drawCard } from './services/deckService';
+import { startCombat, combatRound } from './services/combatService';
 import type { Room, RoomPlayer, GameState, SkillType, CardType, Player } from '../../shared/types';
 import { ANCIENT_ONES, INVESTIGATORS, LOCATIONS } from '../../shared/types';
 
@@ -285,6 +286,54 @@ io.on('connection', (socket) => {
     room.gameState = initializeInvestigator(gs, socket.id, investigatorId);
     io.to(session.roomId).emit('game-state-update', { investigators: getGameState(room).investigators });
     console.log(`Player ${playerName} selected investigator ${investigatorId}`);
+  });
+
+  // Боевая система
+  socket.on('start-combat', ({ playerId, monsterId }) => {
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
+    const room = rooms.get(session.roomId);
+    if (!room) return;
+
+    try {
+      const gs = getGameState(room);
+      const { combatState } = startCombat(gs, playerId, monsterId);
+      
+      socket.emit('combat-result', combatState);
+      io.to(session.roomId).emit('game-state-update', { combatState });
+      console.log(`Combat started: ${playerId} vs ${monsterId}`);
+    } catch (error) {
+      socket.emit('validation-error', { error: error instanceof Error ? error.message : 'Combat start failed' });
+    }
+  });
+
+  socket.on('combat-action', ({ playerId, action, itemId }) => {
+    const session = playerSessions.get(socket.id);
+    if (!session) return;
+    const room = rooms.get(session.roomId);
+    if (!room || !room.gameState?.combatState) return;
+
+    try {
+      const gs = getGameState(room);
+      const combatState = gs.combatState;
+      if (!combatState) throw new Error('Combat state not found');
+      
+      const result = combatRound(combatState, gs, playerId, action, itemId);
+      
+      room.gameState = result.gameState;
+      room.gameState.combatState = result.combatState;
+      
+      socket.emit('combat-result', result.combatState);
+      io.to(session.roomId).emit('game-state-update', { 
+        combatState: result.combatState,
+        investigators: result.gameState.investigators,
+        monsters: result.gameState.monsters,
+      });
+      
+      console.log(`Combat action: ${playerId} performed ${action}, damage: ${result.damageDealt}, horror: ${result.horrorDealt}`);
+    } catch (error) {
+      socket.emit('validation-error', { error: error instanceof Error ? error.message : 'Combat action failed' });
+    }
   });
 
   socket.on('disconnect', () => {

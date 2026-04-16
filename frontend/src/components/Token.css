@@ -1,0 +1,211 @@
+/* Token Styles */
+.token {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent-dark);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  user-select: none;
+}
+
+.token:hover {
+  transform: scale(1.15);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 15px rgba(201, 162, 39, 0.4);
+}
+
+.token-icon {
+  font-size: 1.5rem;
+  z-index: 1;
+}
+
+.token-count {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* Token Type Colors */
+.token-clue {
+  border-color: #f39c12;
+  background: radial-gradient(circle, rgba(243, 156, 18, 0.2) 0%, var(--color-bg-secondary) 70%);
+}
+
+.token-money {
+  border-color: #2ecc71;
+  background: radial-gradient(circle, rgba(46, 204, 113, 0.2) 0%, var(--color-bg-secondary) 70%);
+}
+
+.token-doom {
+  border-color: #e74c3c;
+  background: radial-gradient(circle, rgba(231, 76, 60, 0.2) 0%, var(--color-bg-secondary) 70%);
+}
+
+.token-gate {
+  border-color: #9b59b6;
+  background: radial-gradient(circle, rgba(155, 89, 182, 0.2) 0%, var(--color-bg-secondary) 70%);
+}
+
+.token-monster {
+  border-color: #c0392b;
+  background: radial-gradient(circle, rgba(192, 57, 43, 0.2) 0%, var(--color-bg-secondary) 70%);
+}
+
+.token-investigator {
+  border-color: #3498db;
+  background: radial-gradient(circle, rgba(52, 152, 219, 0.2) 0%, var(--color-bg-secondary) 70%);
+}
+
+/* Animations */
+.token.animated {
+  animation: tokenFloat 3s ease-in-out infinite;
+}
+
+@keyframes tokenFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes tokenPulse {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(201, 162, 39, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(201, 162, 39, 0.6);
+  }
+}
+
+.token.clue-animated {
+  animation: tokenFloat 3s ease-in-out infinite, tokenPulse 2s ease-in-out infinite;
+}
+
+/* Token Pool */
+.token-pool {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  background: var(--color-bg);
+  border-radius: var(--border-radius);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Token on Board Map */
+.token-on-map {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.token-on-map .token-count {
+  font-size: 0.65rem;
+  padding: 1px 4px;
+  bottom: -3px;
+  right: -3px;
+}
+
+/* Monster Token Special */
+.token-monster {
+  animation: monsterGrowl 4s ease-in-out infinite;
+}
+
+@keyframes monsterGrowl {
+  0%, 100% {
+    transform: scale(1);
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    transform: scale(1.1);
+    filter: hue-rotate(15deg);
+  }
+}
+
+/* Gate Token Special */
+.token-gate {
+  animation: gateSwirl 5s linear infinite;
+}
+
+@keyframes gateSwirl {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Doom Token Special */
+.token-doom {
+  animation: doomPulse 2s ease-in-out infinite;
+}
+
+@keyframes doomPulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(231, 76, 60, 0.4);
+  }
+  50% {
+    opacity: 0.8;
+    box-shadow: 0 0 25px rgba(231, 76, 60, 0.8);
+  }
+}
+
+/* Click Effect */
+.token:active {
+  transform: scale(0.95);
+}
+
+/* Responsive Tokens */
+@media (max-width: 768px) {
+  .token {
+    width: 40px;
+    height: 40px;
+  }
+
+  .token-icon {
+    font-size: 1.2rem;
+  }
+
+  .token-on-map {
+    width: 24px;
+    height: 24px;
+    font-size: 1rem;
+  }
+}
+
+/* Token Stack Animation */
+@keyframes stackAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.token-stack-enter {
+  animation: stackAppear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
